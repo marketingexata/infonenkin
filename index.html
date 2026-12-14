@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Info Pengurusan Nenkin | Exata Indonesia</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231A1613'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%23FF5A1F'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            ink: '#1A1613',
+            muted: '#6B635C',
+            exata: {
+              50: '#FFF4EE',
+              100: '#FFE4D4',
+              200: '#FFC5A8',
+              400: '#FF7A1A',
+              500: '#FF5A1F',
+              600: '#E0430B',
+            }
+          },
+          boxShadow: {
+            'card': '0 10px 30px -18px rgba(26, 22, 19, 0.14), 0 2px 6px -2px rgba(26, 22, 19, 0.04)',
+            'orange-glow': '0 12px 28px -10px rgba(255, 90, 31, 0.45)',
+            'nav': '0 -10px 30px -15px rgba(26, 22, 19, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #FAFAFA;
+      color: #1A1613;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      padding-bottom: calc(108px + var(--safe-bottom));
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Step transitions */
+    .step-section {
+      display: none;
+    }
+    .step-section.is-active {
+      display: block;
+      animation: stepIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes stepIn {
+      from {
+        opacity: 0;
+        transform: translateX(var(--dx, 24px));
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s),
+                  transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s);
+    }
+    .reveal.is-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Pulse ring for active status node */
+    @keyframes pulseOrange {
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.55); }
+      100% { box-shadow: 0 0 0 12px rgba(255, 90, 31, 0); }
+    }
+    .pulse-ring {
+      animation: pulseOrange 1.8s infinite;
+    }
+
+    /* Subtle floating bob */
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-bob {
+      animation: bob 3s ease-in-out infinite;
+    }
+
+    /* Animated timeline bar */
+    .bar-fill {
+      width: 0;
+      transition: width 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+    }
+    .bar-track.is-in .bar-fill,
+    .is-in .bar-fill {
+      width: var(--w, 50%);
+    }
+
+    /* Next button ready pulse & locked shake */
+    @keyframes readyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .btn-ready {
+      animation: readyPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .btn-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    /* Step 5 checklist staggered reveal */
+    .chk-item {
+      opacity: 0;
+      transform: translateX(-12px);
+      transition: opacity 0.45s ease var(--cd, 0s), transform 0.45s ease var(--cd, 0s);
+    }
+    .chk-list.is-in .chk-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Confetti particles */
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      z-index: 80;
+      pointer-events: none;
+      animation: confettiFall 2.8s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0.85;
+      }
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal, .chk-item {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .bar-fill {
+        width: var(--w, 50%) !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-exata-100 selection:text-exata-600">
+
+  <!-- Sticky Glassmorphic Header -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-[#EFECE8]" style="padding-top: var(--safe-top);">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-exata-500 rounded-lg" aria-label="Exata Indonesia">
+        <img
+          src="https://marketingexata.github.io/urusnenkin/img/logo.png"
+          alt="Exata Indonesia"
+          class="h-9 sm:h-10 w-auto object-contain"
+          onerror="this.onerror=null;this.src='https://placehold.co/140x40/FFF4EE/FF5A1F?text=EXATA';"
+        >
+      </a>
+      <!-- 5 Interactive Step Dots -->
+      <nav id="stepDots" class="flex items-center gap-1.5 sm:gap-2" aria-label="Navigasi Langkah"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="w-full overflow-x-clip">
+
+    <!-- ==================== STEP 1 ==================== -->
+    <section class="step-section is-active" data-step="0">
+      <!-- Light Modern Hero with Vita Portrait -->
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF2E8] border-b border-[#F3E6DC]">
+        <!-- Subtle ambient glow -->
+        <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-exata-400/15 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-exata-500/10 blur-3xl"></div>
+
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-12 sm:py-12">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-center">
+            <!-- Hero Text -->
+            <div class="md:col-span-7 order-2 md:order-1 text-left">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs sm:text-sm font-bold shadow-sm mb-4">
+                <span class="w-2 h-2 rounded-full bg-exata-500"></span>
+                Langkah 1 dari 5
+              </span>
+              <h1 class="text-[26px] sm:text-4xl font-extrabold text-ink leading-[1.18] tracking-tight">
+                Terima kasih sudah mempercayakan nenkin kamu kepada Exata
+              </h1>
+              <p class="mt-3.5 text-base sm:text-lg text-muted leading-relaxed">
+                Berkas kamu sedang ada di tahap pengecekan terakhir, sebelum dikirim ke Jepang.
+              </p>
+            </div>
+
+            <!-- Vita Portrait Frame -->
+            <div class="md:col-span-5 order-1 md:order-2 flex justify-center">
+              <div class="relative w-full max-w-[270px] sm:max-w-[300px]">
+                <div class="relative rounded-[28px] bg-gradient-to-br from-[#FFE8DA] via-[#FFF4EE] to-white p-2.5 pb-0 border border-exata-200/80 shadow-card overflow-hidden">
+                  <div class="aspect-[4/4.3] w-full flex items-end justify-center overflow-hidden rounded-t-[20px]">
+                    <img
+                      src="https://marketingexata.github.io/asetfoto/VITA3.png"
+                      alt="Vita - Exata Nenkin Center"
+                      class="w-full h-full object-contain object-top sm:object-bottom select-none"
+                      onerror="this.onerror=null;this.src='https://placehold.co/320x350/FFF4EE/FF5A1F?text=Vita+Exata';"
+                    >
+                  </div>
+                </div>
+                <!-- Floating Identity Badge -->
+                <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap bg-white/95 backdrop-blur border border-exata-100 shadow-card rounded-full px-4 py-1.5 flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                  <span class="text-xs sm:text-sm font-bold text-ink">Vita <span class="text-exata-500 font-semibold">• Exata Nenkin Center</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 Body -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-4 sm:space-y-5">
+        <!-- Card 1: Greeting & 4-Step Tracker -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <p class="text-[15.5px] sm:text-base text-ink leading-relaxed">
+            Halo, saya <b class="font-bold text-ink">Vita Exata Indonesia</b> dari Exata Nenkin Center. Terima kasih sudah mempercayakan pengurusan nenkin kamu kepada saya.
+          </p>
+
+          <!-- 4-step Status Flow -->
+          <div class="mt-6 pt-5 border-t border-[#F4F1EC]" aria-label="Posisi berkas kamu">
+            <div class="grid grid-cols-4 gap-1 sm:gap-2 relative text-center">
+              <!-- Connecting lines -->
+              <div class="absolute top-4 left-[12.5%] right-[12.5%] h-[3px] bg-[#EFECE8] rounded-full z-0">
+                <div class="h-full w-[38%] bg-gradient-to-r from-exata-500 to-exata-400 rounded-full"></div>
+              </div>
+
+              <!-- Node 1: Done -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-exata-500 to-exata-400 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">✓</div>
+                <span class="mt-2 text-[11.5px] sm:text-[13px] font-bold text-ink leading-tight">Berkas masuk</span>
+              </div>
+
+              <!-- Node 2: Active -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-white border-2 border-exata-500 text-exata-500 flex items-center justify-center text-xs font-extrabold pulse-ring">●</div>
+                <span class="mt-2 text-[11.5px] sm:text-[13px] font-bold text-exata-600 leading-tight">Dicek Exata<br><span class="text-[10.5px] sm:text-xs font-semibold text-muted">(kamu di sini)</span></span>
+              </div>
+
+              <!-- Node 3: Upcoming -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-[#F3EFEA] text-muted flex items-center justify-center text-xs font-bold">3</div>
+                <span class="mt-2 text-[11.5px] sm:text-[13px] font-semibold text-muted leading-tight">Kirim ke Jepang</span>
+              </div>
+
+              <!-- Node 4: Upcoming -->
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-8 h-8 rounded-full bg-[#F3EFEA] text-muted flex items-center justify-center text-xs font-bold">4</div>
+                <span class="mt-2 text-[11.5px] sm:text-[13px] font-semibold text-muted leading-tight">Nenkin cair</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Two-column grid: Card 2 & Card 3 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Card 2 -->
+          <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-6 shadow-card" style="--d: 0.08s;">
+            <h2 class="text-lg sm:text-xl font-extrabold text-ink flex items-center gap-2">
+              <span>🔍</span> Apa yang Exata cek?
+            </h2>
+            <p class="mt-2.5 text-[15px] sm:text-base text-muted leading-relaxed">
+              Exata mulai memeriksa data fisik kamu: apakah dokumen yang akan dikirim ke Jepang sudah lengkap, dan apakah data perbankan kamu sudah sesuai.
+            </p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-6 shadow-card" style="--d: 0.14s;">
+            <h2 class="text-lg sm:text-xl font-extrabold text-ink flex items-center gap-2">
+              <span>📦</span> Kapan berkas dikirim?
+            </h2>
+            <p class="mt-2.5 text-[15px] sm:text-base text-muted leading-relaxed">
+              Setelah pengecekan selesai, berkas dikirim setiap:
+            </p>
+            <div class="flex flex-wrap gap-2.5 my-3.5">
+              <span class="animate-bob inline-flex items-center px-4 py-1.5 rounded-full bg-exata-50 border border-exata-200 text-exata-600 font-bold text-sm">Rabu</span>
+              <span class="animate-bob inline-flex items-center px-4 py-1.5 rounded-full bg-exata-50 border border-exata-200 text-exata-600 font-bold text-sm" style="animation-delay: 0.4s;">Jumat</span>
+            </div>
+            <p class="text-[13.5px] text-muted leading-relaxed">
+              Cepat atau lambatnya tergantung seberapa cepat kamu melengkapi berkas.
+            </p>
+          </article>
+        </div>
+
+        <!-- Card 4: Warning Card -->
+        <article class="reveal bg-[#FFF5F5] border border-[#FECACA] rounded-[24px] p-5 sm:p-6 shadow-card">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#DC2626] flex items-start gap-2 leading-snug">
+            <span class="shrink-0">⚠️</span>
+            <span>Penting: dua hal ini di luar pengecekan Exata</span>
+          </h2>
+          <p class="mt-2 text-[15px] sm:text-base text-[#7F1D1D] font-medium">
+            Kamu wajib menyelesaikannya sendiri di Jepang sebelum pulang!
+          </p>
+          <ul class="mt-4 space-y-3">
+            <li class="flex items-start gap-3.5 bg-white border border-[#FEE2E2] rounded-2xl p-3.5 sm:p-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-exata-50 flex items-center justify-center text-xl">🏛️</span>
+              <div>
+                <b class="block text-[15px] sm:text-base font-bold text-ink">Izin tinggal sudah non-aktif atau belum?</b>
+                <span class="block text-[13.5px] sm:text-sm text-muted mt-0.5">Ini data internal Syakusho (kantor imigrasi).</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-3.5 bg-white border border-[#FEE2E2] rounded-2xl p-3.5 sm:p-4">
+              <span class="w-10 h-10 shrink-0 rounded-xl bg-exata-50 flex items-center justify-center text-xl">💴</span>
+              <div>
+                <b class="block text-[15px] sm:text-base font-bold text-ink">Pembayaran nenkin sudah non-aktif atau belum?</b>
+                <span class="block text-[13.5px] sm:text-sm text-muted mt-0.5">Ini data internal kantor nenkin.</span>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Card 5: Tip Card -->
+        <article class="reveal bg-gradient-to-r from-[#FFF4EE] to-[#FFE9DC] border border-exata-200/80 rounded-[24px] p-5 sm:p-6">
+          <h2 class="text-lg font-extrabold text-ink">Mau tahu berapa lama prosesnya?</h2>
+          <p class="mt-1.5 text-[15px] text-muted">
+            Gulir sampai bawah, lalu klik tombol <b class="font-bold text-exata-600">Berikutnya</b>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2 ==================== -->
+    <section class="step-section" data-step="1">
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF2E8] border-b border-[#F3E6DC]">
+        <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-exata-400/15 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:py-12">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs sm:text-sm font-bold shadow-sm mb-4">
+            <span class="w-2 h-2 rounded-full bg-exata-500"></span>
+            Langkah 2 dari 5
+          </span>
+          <h1 class="text-[26px] sm:text-4xl font-extrabold text-ink leading-[1.18] tracking-tight max-w-2xl">
+            Berapa lama nenkin sampai cair?
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+            Pengurusan Kosei Nenkin dibagi menjadi 2 tahap pencairan.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-4 sm:space-y-5">
+        <!-- Card 1: Tahap 1 -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">Tahap 1: nenkin 80%</h2>
+
+          <!-- Animated SVG Flight Route -->
+          <div class="my-5 bg-[#FAFAFA] border border-[#EFECE8] rounded-2xl p-4 sm:p-5">
+            <div class="grid grid-cols-[minmax(74px,1fr)_1.8fr_minmax(74px,1fr)] items-center gap-2 text-center">
+              <div class="flex flex-col items-center">
+                <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-exata-50 border border-exata-100 flex items-center justify-center text-2xl sm:text-3xl mb-1.5">🏢</div>
+                <b class="text-xs sm:text-sm font-bold text-ink leading-tight">Exata Bekasi</b>
+                <span class="text-[11px] sm:text-xs text-muted">cek berkas</span>
+              </div>
+
+              <div class="w-full">
+                <svg viewBox="0 0 300 110" class="w-full h-auto overflow-visible" aria-hidden="true">
+                  <path id="flightPath" d="M6 94 Q150 -42 294 94" fill="none" stroke="#E5DED8" stroke-width="3" stroke-dasharray="4 7" stroke-linecap="round"/>
+                  <path d="M6 94 Q150 -42 294 94" pathLength="1" fill="none" stroke="#FF5A1F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1">
+                    <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;.8;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1" dur="4.8s" repeatCount="indefinite"/>
+                  </path>
+                  <circle cx="6" cy="94" r="5" fill="#FF5A1F"/>
+                  <circle cx="294" cy="94" r="5" fill="#1A1613"/>
+                  <g>
+                    <g transform="scale(1.45)" fill="#FF5A1F" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round">
+                      <path d="M14 0L-9 -3.5L-6.5 0L-9 3.5Z M3 0L-6 -12L-2.5 -12L7 0L-2.5 12L-6 12Z"/>
+                    </g>
+                    <animateMotion dur="4.8s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="spline" keySplines=".45 0 .55 1;0 0 1 1">
+                      <mpath href="#flightPath"/>
+                    </animateMotion>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-exata-50 border border-exata-100 flex items-center justify-center text-2xl sm:text-3xl mb-1.5">⛩️</div>
+                <b class="text-xs sm:text-sm font-bold text-ink leading-tight">Japan Pension Service</b>
+                <span class="text-[11px] sm:text-xs text-muted">Tokyo</span>
+              </div>
+            </div>
+
+            <div class="mt-4 flex justify-center">
+              <span class="inline-flex items-center gap-1.5 bg-ink text-white text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full">
+                ✈️ Estimasi pengiriman ke Jepang: <b class="text-exata-400">3–5 hari</b>
+              </span>
+            </div>
+          </div>
+
+          <p class="text-3xl sm:text-4xl font-extrabold text-ink tracking-tight tabular-nums">
+            4–5 <span class="text-base sm:text-lg font-bold text-muted">bulan rata-rata</span>
+          </p>
+          <p class="mt-2 text-[15px] sm:text-base text-muted leading-relaxed">
+            Batas resminya 4 sampai 6 bulan. Namun di kantor nenkin, prosesnya rata-rata <b class="text-ink font-bold">4 sampai 5 bulan</b>, dihitung sejak berkas tiba di kantor nenkin.
+          </p>
+
+          <!-- Timeline Bar -->
+          <div class="bar-track mt-4 h-3.5 rounded-full bg-[#EFECE8] overflow-hidden">
+            <div class="bar-fill h-full rounded-full bg-gradient-to-r from-exata-500 to-exata-400" style="--w: 50%;"></div>
+          </div>
+          <div class="mt-1.5 flex justify-between text-xs font-bold text-muted">
+            <span>4 bln</span>
+            <span>5</span>
+            <span>6 bln</span>
+          </div>
+        </article>
+
+        <!-- Card 2: Tahap 2 -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">Tahap 2: nenkin 20%</h2>
+          <p class="mt-2 text-[15px] sm:text-base text-muted leading-relaxed">
+            Setelah nenkin 80% cair, lanjut ke pencairan 20% melalui kantor pajak.
+          </p>
+
+          <!-- Option 1: Normal -->
+          <div class="mt-4 rounded-2xl bg-[#F7F5F2] border border-[#ECE8E2] p-4 sm:p-5">
+            <div class="text-[15px] sm:text-base">
+              <b class="font-bold text-ink">Proses normal</b>
+              <span class="text-muted"> — 2 sampai 4 bulan terhitung dari berkas sampai di kantor pajak Jepang setempat.</span>
+            </div>
+            <div class="bar-track mt-3 h-3 rounded-full bg-[#E5E0D8] overflow-hidden">
+              <div class="bar-fill h-full rounded-full bg-gradient-to-r from-exata-500 to-exata-400" style="--w: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Option 2: Speed Service -->
+          <div class="mt-3.5 rounded-2xl bg-exata-50 border border-exata-200 p-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <b class="text-base sm:text-lg font-extrabold text-ink">Speed Service</b>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs font-extrabold">Tercepat</span>
+            </div>
+            <p class="mt-1.5 text-[15px] sm:text-base text-ink">
+              Hanya <b class="font-extrabold text-exata-600">2 sampai 3 minggu</b>
+            </p>
+            <div class="bar-track mt-3 h-3 rounded-full bg-exata-100 overflow-hidden">
+              <div class="bar-fill h-full rounded-full bg-gradient-to-r from-exata-500 to-exata-400" style="--w: 19%;"></div>
+            </div>
+            <p class="mt-2 text-xs sm:text-[13px] font-semibold text-muted">
+              Khusus kamu yang tidak kembali ke Jepang atau tidak tinggal di Jepang lagi
+            </p>
+          </div>
+        </article>
+
+        <!-- Card 3: Tip -->
+        <article class="reveal bg-gradient-to-r from-[#FFF4EE] to-[#FFE9DC] border border-exata-200/80 rounded-[24px] p-5 sm:p-6">
+          <h2 class="text-lg font-extrabold text-ink">Sudah tahu lama prosesnya?</h2>
+          <p class="mt-1.5 text-[15px] text-muted">
+            Selanjutnya, kami jelaskan biaya administrasinya. Gulir ke bawah, lalu klik <b class="font-bold text-exata-600">Berikutnya</b>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3 ==================== -->
+    <section class="step-section" data-step="2">
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF2E8] border-b border-[#F3E6DC]">
+        <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-exata-400/15 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:py-12">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs sm:text-sm font-bold shadow-sm mb-4">
+            <span class="w-2 h-2 rounded-full bg-exata-500"></span>
+            Langkah 3 dari 5
+          </span>
+          <h1 class="text-[26px] sm:text-4xl font-extrabold text-ink leading-[1.18] tracking-tight max-w-2xl">
+            Berapa biaya pengurusan nenkin di Exata?
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+            Biaya administrasi tidak diambil dari nenkin 80% kamu.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-4 sm:space-y-5">
+        <!-- Card 1: Nenkin 80% Gratis -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <div class="grid grid-cols-1 md:grid-cols-[1fr_220px] gap-6 items-center">
+            <div>
+              <h2 class="text-xl font-extrabold text-ink">1. Nenkin 80%: gratis biaya administrasi</h2>
+              <p class="mt-2.5 text-[15px] sm:text-base text-muted leading-relaxed">
+                Tidak ada uang nenkin 80% kamu yang dipotong Exata. Uangnya ditransfer langsung dari kantor nenkin ke rekening kamu, tanpa melalui Exata.
+              </p>
+              <p class="mt-3 text-[15px] sm:text-base text-ink leading-relaxed">
+                <b class="font-bold">Jaga baik-baik rekening yang kamu pakai</b> untuk pencairan nenkin.
+              </p>
+            </div>
+            <div class="flex justify-center">
+              <img
+                src="https://marketingexata.github.io/urusnenkin/img/gratis.jpg"
+                alt="Biaya administrasi nenkin 80% gratis"
+                class="w-full max-w-[220px] rounded-2xl shadow-card border border-[#EFECE8] animate-bob"
+                onerror="this.onerror=null;this.src='https://placehold.co/240x240/FFF4EE/FF5A1F?text=GRATIS+80%25';"
+              >
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Interactive Yen Simulator -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">2. Biaya administrasi dipotong dari nenkin 20%</h2>
+
+          <label for="nomInput" class="block mt-4 text-[15px] font-semibold text-ink">
+            Contoh simulasi jika nominal nenkin 20%:
+          </label>
+
+          <!-- Large Touch-Friendly Yen Input -->
+          <div class="mt-2 flex items-center bg-exata-50/70 border-2 border-exata-200 focus-within:border-exata-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-exata-500/15 rounded-2xl px-4 transition-all">
+            <span class="text-2xl font-extrabold text-exata-600 select-none">¥</span>
+            <input
+              id="nomInput"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              value="100.000"
+              aria-label="Nominal nenkin 20% dalam Yen"
+              class="w-full min-w-0 bg-transparent border-0 outline-none py-3.5 px-2.5 text-2xl sm:text-3xl font-extrabold text-ink tabular-nums"
+            >
+          </div>
+
+          <!-- 1-Tap Quick-Select Preset Chips -->
+          <div class="mt-3 flex flex-wrap gap-2" aria-label="Pilihan cepat nominal">
+            <button type="button" class="preset-btn min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#E6E0D8] bg-[#FAFAFA] text-ink hover:border-exata-400 hover:bg-exata-50 transition-colors" data-val="50000">¥50.000</button>
+            <button type="button" class="preset-btn min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-exata-400 bg-exata-50 text-exata-600 transition-colors" data-val="100000">¥100.000</button>
+            <button type="button" class="preset-btn min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#E6E0D8] bg-[#FAFAFA] text-ink hover:border-exata-400 hover:bg-exata-50 transition-colors" data-val="150000">¥150.000</button>
+            <button type="button" class="preset-btn min-h-[38px] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border border-[#E6E0D8] bg-[#FAFAFA] text-ink hover:border-exata-400 hover:bg-exata-50 transition-colors" data-val="200000">¥200.000</button>
+          </div>
+
+          <!-- Breakdown Table -->
+          <div class="mt-5 overflow-x-auto">
+            <table class="w-full border-collapse">
+              <tbody id="simBody" class="divide-y divide-[#EFECE8]"></tbody>
+            </table>
+          </div>
+
+          <p class="mt-4 text-[13px] text-muted leading-relaxed">
+            Ini simulasi dalam Yen (¥). Ubah nominal di atas untuk melihat hasil hitungannya. Biaya perwakilan pajak dan Speed Service adalah biaya baku Jepang.
+          </p>
+        </article>
+
+        <!-- Card 3: Tip -->
+        <article class="reveal bg-gradient-to-r from-[#FFF4EE] to-[#FFE9DC] border border-exata-200/80 rounded-[24px] p-5 sm:p-6">
+          <h2 class="text-lg font-extrabold text-ink">Satu info terakhir</h2>
+          <p class="mt-1.5 text-[15px] text-muted">
+            Ada satu hal lagi yang perlu kamu tahu. Gulir ke bawah, lalu klik <b class="font-bold text-exata-600">Berikutnya</b>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4 ==================== -->
+    <section class="step-section" data-step="3">
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF2E8] border-b border-[#F3E6DC]">
+        <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-exata-400/15 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:py-12">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs sm:text-sm font-bold shadow-sm mb-4">
+            <span class="w-2 h-2 rounded-full bg-exata-500"></span>
+            Langkah 4 dari 5
+          </span>
+          <h1 class="text-[26px] sm:text-4xl font-extrabold text-ink leading-[1.18] tracking-tight max-w-2xl">
+            Berkas asli wajib dikirim ke Jepang
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+            Di sinilah kantor nenkin menentukan nenkin kamu cair atau ditolak.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-4 sm:space-y-5">
+        <!-- Card 1: EMS -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">🚚 Pengiriman pakai EMS</h2>
+          <img
+            src="https://marketingexata.github.io/urusnenkin/img/ems.png"
+            alt="EMS (Express Mail Service)"
+            class="h-12 sm:h-14 w-auto object-contain my-3.5"
+            onerror="this.onerror=null;this.src='https://placehold.co/150x48/FFF4EE/FF5A1F?text=EMS';"
+          >
+          <p class="text-[15px] sm:text-base text-muted leading-relaxed">
+            Tarif EMS ke Jepang <b class="text-ink font-bold">Rp 401.367</b> dengan durasi 3 sampai 5 hari. Kamu tidak perlu membayar tarif penuh, karena Exata memberi subsidi pengiriman.
+          </p>
+
+          <!-- Pricing Callout -->
+          <div class="mt-4 rounded-2xl bg-[#FAFAFA] border border-[#EFECE8] p-4 sm:p-5">
+            <div class="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+              <s class="text-lg font-bold text-[#9A9189] tabular-nums">Rp 401.367</s>
+              <b class="text-3xl sm:text-4xl font-extrabold text-exata-600 tabular-nums">Rp 100.000</b>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">Hemat Rp 301.367</span>
+            </div>
+            <p class="mt-2 text-sm text-muted font-medium">
+              Kamu hanya transfer Rp 100.000. Hemat Rp 301.367.
+            </p>
+          </div>
+        </article>
+
+        <!-- Card 2: Bank Transfer -->
+        <article class="reveal bg-white border-2 border-exata-200 rounded-[24px] p-5 sm:p-7 shadow-card text-center">
+          <img
+            src="https://marketingexata.github.io/urusnenkin/img/mandiri.png"
+            alt="Bank Mandiri"
+            class="h-11 sm:h-12 w-auto object-contain mx-auto mb-3.5"
+            onerror="this.onerror=null;this.src='https://placehold.co/160x48/FFF4EE/1A1613?text=Bank+Mandiri';"
+          >
+          <p class="text-[15px] text-muted">Transfer Rp 100.000 ke rekening Bank Mandiri ini:</p>
+          <div id="rekNum" class="my-2 text-[28px] sm:text-4xl font-extrabold text-ink tracking-wider tabular-nums break-all select-all">
+            1670002296035
+          </div>
+          <p class="text-base sm:text-lg font-extrabold text-ink">PT. Sumber Rezeki Exata Indonesia</p>
+          <p class="mt-1 text-sm text-muted">
+            Dari bank lain? Gunakan kode transfer <b class="text-ink font-bold">008</b>.
+          </p>
+          <div class="mt-5">
+            <button
+              type="button"
+              id="copyRekBtn"
+              class="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ink hover:bg-black text-white font-bold text-[15px] shadow-md active:scale-[0.98] transition-all"
+            >
+              📋 Salin nomor rekening
+            </button>
+          </div>
+        </article>
+
+        <!-- Card 3: Setelah Transfer -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">Setelah transfer</h2>
+          <ol class="mt-4 space-y-3">
+            <li class="flex items-center gap-3.5">
+              <span class="w-8 h-8 shrink-0 rounded-full bg-exata-50 border border-exata-200 text-exata-600 font-extrabold text-sm flex items-center justify-center">1</span>
+              <span class="text-[15px] sm:text-base text-ink font-medium">Simpan bukti transfer kamu.</span>
+            </li>
+            <li class="flex items-center gap-3.5">
+              <span class="w-8 h-8 shrink-0 rounded-full bg-exata-50 border border-exata-200 text-exata-600 font-extrabold text-sm flex items-center justify-center">2</span>
+              <span class="text-[15px] sm:text-base text-ink font-medium">Kirim bukti transfer ke WhatsApp Exata.</span>
+            </li>
+          </ol>
+          <div class="mt-5">
+            <a
+              href="#"
+              data-wa-msg="Halo Exata, saya sudah transfer biaya pengiriman berkas nenkin Rp 100.000. Ini bukti transfernya."
+              class="wa-link min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1EB958] text-white font-extrabold text-[15px] shadow-md active:scale-[0.98] transition-all"
+            >
+              💬 Kirim bukti ke WhatsApp
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 4: Tip -->
+        <article class="reveal bg-gradient-to-r from-[#FFF4EE] to-[#FFE9DC] border border-exata-200/80 rounded-[24px] p-5 sm:p-6">
+          <h2 class="text-lg font-extrabold text-ink">Langkah terakhir</h2>
+          <p class="mt-1.5 text-[15px] text-muted">
+            Gulir ke bawah, lalu klik <b class="font-bold text-exata-600">Berikutnya</b> untuk ke halaman terakhir.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5 ==================== -->
+    <section class="step-section" data-step="4">
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-[#FFF9F5] to-[#FFF2E8] border-b border-[#F3E6DC]">
+        <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-exata-400/15 blur-3xl"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:py-12">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-exata-200 text-exata-600 text-xs sm:text-sm font-bold shadow-sm mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Langkah 5 dari 5
+          </span>
+          <h1 class="text-[26px] sm:text-4xl font-extrabold text-ink leading-[1.18] tracking-tight max-w-2xl">
+            Terima kasih sudah membaca sampai akhir
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+            Kamu sudah mengerti alur pengurusan nenkin.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 -mt-5 relative z-10 space-y-4 sm:space-y-5">
+        <!-- Card 1: Checklist + Interactive Question -->
+        <article class="reveal bg-white border border-[#EFECE8] rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">Yang sudah kamu pahami</h2>
+          <ul id="finalChk" class="chk-list mt-4 space-y-3">
+            <li class="chk-item flex items-center gap-3 text-[15px] sm:text-base font-semibold text-ink" style="--cd: 0.05s;">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-extrabold">✓</span>
+              <span>Alur proses pengiriman ke Jepang</span>
+            </li>
+            <li class="chk-item flex items-center gap-3 text-[15px] sm:text-base font-semibold text-ink" style="--cd: 0.14s;">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-extrabold">✓</span>
+              <span>Lama pencairan nenkin 80% dan 20%</span>
+            </li>
+            <li class="chk-item flex items-center gap-3 text-[15px] sm:text-base font-semibold text-ink" style="--cd: 0.23s;">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-extrabold">✓</span>
+              <span>Biaya pengurusan nenkin</span>
+            </li>
+            <li class="chk-item flex items-center gap-3 text-[15px] sm:text-base font-semibold text-ink" style="--cd: 0.32s;">
+              <span class="w-7 h-7 shrink-0 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-extrabold">✓</span>
+              <span>Biaya ongkir pengiriman berkas nenkin 80% ke Jepang</span>
+            </li>
+          </ul>
+
+          <!-- Interactive Question Box -->
+          <div class="mt-6 rounded-2xl bg-exata-50 border border-exata-200/80 p-4 sm:p-5">
+            <b class="block text-base font-extrabold text-ink">Sudah transfer biaya ongkir ke Jepang?</b>
+            <div class="mt-3.5 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                data-ans="y"
+                class="ans-btn min-h-[46px] px-6 py-2.5 rounded-full font-extrabold text-sm sm:text-[15px] bg-gradient-to-r from-exata-500 to-exata-400 text-white shadow-orange-glow active:scale-[0.98] transition-all"
+              >
+                Sudah
+              </button>
+              <button
+                type="button"
+                data-ans="n"
+                class="ans-btn min-h-[46px] px-6 py-2.5 rounded-full font-extrabold text-sm sm:text-[15px] bg-white border border-[#DED8D0] text-ink hover:border-ink active:scale-[0.98] transition-all"
+              >
+                Belum
+              </button>
+            </div>
+
+            <!-- Answer: Sudah -->
+            <div id="resYes" class="hidden mt-4 pt-4 border-t border-exata-200/60">
+              <p class="text-[15px] text-ink font-medium">Mantap! Kirim bukti transfernya ke WhatsApp Exata ya.</p>
+              <div class="mt-3">
+                <a
+                  href="#"
+                  data-wa-msg="Halo Exata, saya sudah transfer biaya pengiriman berkas nenkin Rp 100.000. Ini bukti transfernya."
+                  class="wa-link min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#1EB958] text-white font-extrabold text-[15px] shadow-md active:scale-[0.98] transition-all"
+                >
+                  💬 Kirim bukti transfer
+                </a>
+              </div>
+            </div>
+
+            <!-- Answer: Belum -->
+            <div id="resNo" class="hidden mt-4 pt-4 border-t border-exata-200/60">
+              <p class="text-[15px] text-ink font-medium">Tidak apa-apa. Transfer Rp 100.000 dulu supaya berkas bisa dikirim.</p>
+              <div class="mt-3">
+                <button
+                  type="button"
+                  id="toStep4Btn"
+                  class="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ink hover:bg-black text-white font-extrabold text-[15px] shadow-md active:scale-[0.98] transition-all"
+                >
+                  Lihat nomor rekening
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: WhatsApp Channel Promo -->
+        <article class="reveal bg-gradient-to-br from-[#FFF4EE] via-[#FFE9DC] to-[#FFE1CF] border border-exata-200 rounded-[24px] p-5 sm:p-7 shadow-card">
+          <h2 class="text-xl font-extrabold text-ink">Mau info terbaru seputar Nenkin dan Gensen?</h2>
+          <p class="mt-2 text-[15px] sm:text-base text-muted leading-relaxed">
+            Ikuti saluran WhatsApp kami: <b class="text-ink font-extrabold">Exata Nenkin &amp; Gensen Center</b>.
+          </p>
+          <div class="mt-4">
+            <a
+              href="https://whatsapp.com/channel/0029Vb0UFv089inhN4ZdCM1j"
+              target="_blank"
+              rel="noopener"
+              class="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-exata-500 to-exata-400 text-white font-extrabold text-[15px] shadow-orange-glow active:scale-[0.98] transition-all"
+            >
+              Ikuti saluran WhatsApp
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed left-1/2 -translate-x-1/2 bottom-[112px] z-50 px-5 py-3 rounded-full bg-ink text-white text-sm font-bold shadow-xl max-w-[90vw] text-center opacity-0 translate-y-3 pointer-events-none transition-all duration-300"
+  ></div>
+
+  <!-- Fixed Glassmorphic Bottom Navigation Bar -->
+  <div class="fixed left-0 right-0 bottom-0 z-40 bg-white/92 backdrop-blur-md border-t border-[#EFECE8] shadow-nav" style="padding-bottom: var(--safe-bottom);">
+    <!-- Thin Reading Progress Bar -->
+    <div class="h-1.5 w-full bg-[#EFECE8]">
+      <div id="readProgress" class="h-full w-0 bg-gradient-to-r from-exata-500 to-exata-400 transition-[width] duration-200"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-4">
+      <button
+        type="button"
+        id="backBtn"
+        class="invisible min-h-[48px] px-4 sm:px-5 py-2.5 rounded-full bg-white border border-[#DED8D0] text-ink font-bold text-sm sm:text-[15px] hover:border-ink active:scale-[0.97] transition-all shrink-0"
+      >
+        ‹ Kembali
+      </button>
+
+      <div class="flex-1 text-center min-w-0 px-1">
+        <b id="statusTitle" class="block text-xs sm:text-sm font-extrabold text-ink truncate">Langkah 1 dari 5</b>
+        <span id="statusSub" class="block text-[11px] sm:text-xs font-semibold text-muted truncate">Gulir ke bawah sampai akhir (0%)</span>
+      </div>
+
+      <button
+        type="button"
+        id="nextBtn"
+        aria-disabled="true"
+        class="min-h-[48px] px-4 sm:px-6 py-2.5 rounded-full font-extrabold text-sm sm:text-[15px] transition-all shrink-0 bg-[#ECE8E3] text-[#8E857D] cursor-not-allowed"
+      >
+        🔒 Berikutnya ›
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Configuration
+      const WA_NUMBER = '6281293999219';
+      const MIN_READ_SECONDS = 5;
+      const SCROLL_THRESHOLD = 0.95;
+
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      const sections = $$('.step-section');
+      const totalSteps = sections.length;
+      const done = Array(totalSteps).fill(false);
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let currentStep = 0;
+      let stepStartTime = Date.now();
+      let toastTimer = null;
+
+      // Format Yen with Indonesian thousand separator
+      const formatYen = (num) => '¥' + Number(num || 0).toLocaleString('id-ID');
+
+      // Show Toast Notification
+      function showToast(message) {
+        const toastEl = $('#toast');
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // Count-up animation for simulator numbers
+      function animateCountUp(el, target) {
+        if (prefersReducedMotion) {
+          el.textContent = formatYen(target);
+          return;
+        }
+        const start = performance.now();
+        const duration = 750;
+        function tick(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = formatYen(Math.round(target * eased));
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Render Yen Simulator Table
+      function renderSimulator(shouldAnimate) {
+        const inputEl = $('#nomInput');
+        const raw = parseInt((inputEl.value || '').replace(/\D/g, ''), 10) || 0;
+        const adminFee = Math.round(raw * 0.15);
+        const taxRepFee = 3500;
+        const speedFee = 3000;
+        const totalCut = adminFee + taxRepFee + speedFee;
+        const netReceived = Math.max(0, raw - totalCut);
+
+        const rows = [
+          { label: 'Nominal nenkin 20%', sub: '', val: raw, type: 'normal' },
+          { label: 'Biaya administrasi 15%', sub: '', val: adminFee, type: 'normal' },
+          { label: 'Biaya perwakilan pajak', sub: 'Biaya baku Jepang', val: taxRepFee, type: 'normal' },
+          { label: 'Biaya Speed Service', sub: 'Biaya baku Jepang', val: speedFee, type: 'normal' },
+          { label: 'Total potongan', sub: '', val: totalCut, type: 'total' },
+          { label: 'Nenkin 20% yang kamu terima', sub: '', val: netReceived, type: 'net' },
+        ];
+
+        const tbody = $('#simBody');
+        tbody.innerHTML = rows.map((row) => {
+          if (row.type === 'net') {
+            return `
+              <tr class="border-0">
+                <td class="pt-3.5 pb-1" colspan="2">
+                  <div class="flex items-center justify-between gap-3 bg-exata-50 border border-exata-200 rounded-2xl px-4 py-3.5">
+                    <span class="font-extrabold text-ink text-[15px] sm:text-base">${row.label}</span>
+                    <span class="sim-val font-extrabold text-exata-600 text-lg sm:text-xl tabular-nums whitespace-nowrap">${formatYen(row.val)}</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          const isTotal = row.type === 'total';
+          return `
+            <tr class="${isTotal ? 'border-t-2 border-[#D8D1C9]' : ''}">
+              <td class="py-3 pr-3 ${isTotal ? 'font-extrabold text-ink' : 'text-ink font-medium'} text-[14.5px] sm:text-[15.5px]">
+                ${row.label}
+                ${row.sub ? `<span class="block text-xs text-muted font-semibold mt-0.5">${row.sub}</span>` : ''}
+              </td>
+              <td class="sim-val py-3 pl-2 text-right whitespace-nowrap tabular-nums ${isTotal ? 'font-extrabold text-ink text-base' : 'font-bold text-ink text-[15px]'}">
+                ${formatYen(row.val)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Highlight active preset chip
+        $$('.preset-btn').forEach((btn) => {
+          const isMatch = Number(btn.dataset.val) === raw;
+          btn.classList.toggle('border-exata-400', isMatch);
+          btn.classList.toggle('bg-exata-50', isMatch);
+          btn.classList.toggle('text-exata-600', isMatch);
+          btn.classList.toggle('border-[#E6E0D8]', !isMatch);
+          btn.classList.toggle('bg-[#FAFAFA]', !isMatch);
+          btn.classList.toggle('text-ink', !isMatch);
+        });
+
+        if (shouldAnimate) {
+          $$('#simBody .sim-val').forEach((el, idx) => {
+            animateCountUp(el, rows[idx].val);
+          });
+        }
+      }
+
+      // Celebratory Confetti on Step 5
+      function launchConfetti() {
+        if (prefersReducedMotion) return;
+        const colors = ['#FF5A1F', '#FF7A1A', '#FBBF24', '#16A34A', '#FFE4D4'];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.left = (Math.random() * 100) + 'vw';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.7) + 's';
+          piece.style.animationDuration = (2.1 + Math.random() * 1.4) + 's';
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 4200);
+        }
+      }
+
+      // IntersectionObserver for scroll reveal & bars
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      function observeCurrentStep() {
+        const activeSection = sections[currentStep];
+        activeSection.querySelectorAll('.reveal, .bar-track').forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) {
+            el.classList.add('is-in');
+          } else {
+            revealObserver.observe(el);
+          }
+        });
+      }
+
+      // Furthest unlocked step index
+      function getFurthestStep() {
+        const firstUndone = done.indexOf(false);
+        return firstUndone === -1 ? totalSteps - 1 : firstUndone;
+      }
+
+      // Render Top Step Dots
+      function renderDots() {
+        const furthest = getFurthestStep();
+        const dotsContainer = $('#stepDots');
+        dotsContainer.innerHTML = sections.map((_, i) => {
+          const unlocked = i <= furthest;
+          const isCurrent = i === currentStep;
+          const isDone = done[i];
+          let cls = 'w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs sm:text-sm font-extrabold flex items-center justify-center transition-all ';
+          if (isCurrent) {
+            cls += 'bg-gradient-to-br from-exata-500 to-exata-400 text-white ring-4 ring-exata-500/20 shadow-sm';
+          } else if (isDone) {
+            cls += 'bg-exata-50 text-exata-600 border border-exata-200 hover:bg-exata-100';
+          } else {
+            cls += 'bg-[#F3EFEA] text-muted opacity-60 cursor-not-allowed';
+          }
+          return `
+            <button
+              type="button"
+              class="${cls}"
+              data-step-btn="${i}"
+              ${isCurrent ? 'aria-current="step"' : ''}
+              ${unlocked ? '' : 'disabled'}
+              aria-label="Langkah ${i + 1}"
+            >
+              ${isDone && !isCurrent ? '✓' : (i + 1)}
+            </button>
+          `;
+        }).join('');
+
+        $$('[data-step-btn]').forEach((btn) => {
+          btn.addEventListener('click', () => goToStep(Number(btn.dataset.stepBtn)));
+        });
+      }
+
+      // Navigate to Step
+      function goToStep(targetIndex) {
+        if (targetIndex < 0 || targetIndex >= totalSteps || targetIndex > getFurthestStep()) return;
+
+        document.documentElement.classList.remove('scroll-smooth');
+        document.body.style.setProperty('--dx', targetIndex >= currentStep ? '24px' : '-24px');
+
+        sections[currentStep].classList.remove('is-active');
+        currentStep = targetIndex;
+        sections[currentStep].classList.add('is-active');
+
+        window.scrollTo(0, 0);
+        stepStartTime = Date.now();
+
+        observeCurrentStep();
+
+        if (currentStep === 2) {
+          renderSimulator(true);
+        }
+        if (currentStep === totalSteps - 1) {
+          launchConfetti();
+          $('#finalChk').classList.add('is-in');
+        }
+
+        // Show/hide Back button
+        const backBtn = $('#backBtn');
+        backBtn.classList.toggle('invisible', currentStep === 0);
+
+        renderDots();
+        updateProgress();
+
+        setTimeout(() => {
+          document.documentElement.classList.add('scroll-smooth');
+        }, 60);
+      }
+
+      // Update Reading Progress & Next Button Gate
+      function updateProgress() {
+        const se = document.scrollingElement || document.documentElement;
+        const maxScroll = se.scrollHeight - window.innerHeight;
+        const scrollYPos = Math.max(window.scrollY, se.scrollTop);
+
+        const scrollProgress = (maxScroll <= 12 || maxScroll - scrollYPos <= 32)
+          ? 1
+          : Math.min(1, scrollYPos / (maxScroll * SCROLL_THRESHOLD));
+
+        const elapsed = (Date.now() - stepStartTime) / 1000;
+        const timeProgress = Math.min(1, elapsed / MIN_READ_SECONDS);
+
+        let overall = Math.min(scrollProgress, timeProgress);
+        if (done[currentStep]) overall = 1;
+
+        if (overall >= 1 && !done[currentStep]) {
+          done[currentStep] = true;
+          renderDots();
+        }
+
+        $('#readProgress').style.width = (overall * 100) + '%';
+
+        const nextBtn = $('#nextBtn');
+        const isLast = currentStep === totalSteps - 1;
+        const label = isLast ? '↺ Ulangi' : 'Berikutnya ›';
+
+        if (done[currentStep]) {
+          nextBtn.setAttribute('aria-disabled', 'false');
+          nextBtn.textContent = label;
+          nextBtn.className = 'min-h-[48px] px-4 sm:px-6 py-2.5 rounded-full font-extrabold text-sm sm:text-[15px] transition-all shrink-0 bg-gradient-to-r from-exata-500 to-exata-400 text-white shadow-orange-glow cursor-pointer btn-ready';
+        } else {
+          nextBtn.setAttribute('aria-disabled', 'true');
+          nextBtn.textContent = '🔒 ' + label;
+          nextBtn.className = 'min-h-[48px] px-4 sm:px-6 py-2.5 rounded-full font-extrabold text-sm sm:text-[15px] transition-all shrink-0 bg-[#ECE8E3] text-[#8E857D] cursor-not-allowed';
+        }
+
+        $('#statusTitle').textContent = `Langkah ${currentStep + 1} dari ${totalSteps}`;
+        if (done[currentStep]) {
+          $('#statusSub').textContent = isLast
+            ? 'Selesai! Kamu bisa mengulang dari awal.'
+            : 'Siap! Klik Berikutnya.';
+        } else if (scrollProgress < 1) {
+          $('#statusSub').textContent = `Gulir ke bawah sampai akhir (${Math.round(scrollProgress * 100)}%)`;
+        } else {
+          const remaining = Math.max(1, Math.ceil(MIN_READ_SECONDS - elapsed));
+          $('#statusSub').textContent = `Tunggu ${remaining} detik, baca dengan teliti…`;
+        }
+      }
+
+      // Bind Interactive Events
+      function bindEvents() {
+        // Simulator input
+        $('#nomInput').addEventListener('input', (e) => {
+          const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+          e.target.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+          renderSimulator(false);
+        });
+
+        // Simulator preset chips
+        $$('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $('#nomInput').value = Number(btn.dataset.val).toLocaleString('id-ID');
+            renderSimulator(false);
+          });
+        });
+
+        // Copy bank account number
+        $('#copyRekBtn').addEventListener('click', async () => {
+          const accNum = $('#rekNum').textContent.trim();
+          const btn = $('#copyRekBtn');
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(accNum);
+            } else {
+              throw new Error('Fallback copy');
+            }
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = accNum;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (__) {}
+            ta.remove();
+          }
+          const origText = btn.textContent;
+          btn.textContent = '✓ Tersalin!';
+          showToast('Nomor rekening tersalin ✓');
+          setTimeout(() => { btn.textContent = origText; }, 1800);
+        });
+
+        // WhatsApp links
+        $$('.wa-link').forEach((link) => {
+          const msg = link.dataset.waMsg || '';
+          link.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+          link.target = '_blank';
+          link.rel = 'noopener';
+        });
+
+        // Step 5 Sudah / Belum question
+        $$('.ans-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const ans = btn.dataset.ans;
+            $('#resYes').classList.toggle('hidden', ans !== 'y');
+            $('#resNo').classList.toggle('hidden', ans !== 'n');
+          });
+        });
+
+        // Step 5 -> Step 4 button
+        $('#toStep4Btn').addEventListener('click', () => goToStep(3));
+
+        // Next & Back navigation
+        $('#nextBtn').addEventListener('click', (e) => {
+          if (!done[currentStep]) {
+            const btn = e.currentTarget;
+            btn.classList.remove('btn-shake');
+            void btn.offsetWidth;
+            btn.classList.add('btn-shake');
+            showToast('Baca sampai bawah dulu, nanti tombol terbuka 😊');
+            return;
+          }
+          if (currentStep === totalSteps - 1) {
+            done.fill(false);
+            goToStep(0);
+          } else {
+            goToStep(currentStep + 1);
+          }
+        });
+
+        $('#backBtn').addEventListener('click', () => goToStep(currentStep - 1));
+
+        // Keyboard navigation
+        window.addEventListener('keydown', (e) => {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          if (e.key === 'ArrowRight' && done[currentStep] && currentStep < totalSteps - 1) {
+            goToStep(currentStep + 1);
+          } else if (e.key === 'ArrowLeft' && currentStep > 0) {
+            goToStep(currentStep - 1);
+          }
+        });
+
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        window.addEventListener('resize', updateProgress);
+        setInterval(updateProgress, 200);
+      }
+
+      // Initialize App
+      bindEvents();
+      renderSimulator(false);
+      renderDots();
+      observeCurrentStep();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
